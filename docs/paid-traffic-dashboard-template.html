@@ -179,7 +179,7 @@
     const metricsCells = kpis.map(k => `<span style="margin-right:14px;color:var(--muted)">${k.toUpperCase()}: <b style="color:var(--text)">${formatValue(k, c.metrics[k])}</b></span>`).join('');
     return `<details>
       <summary>
-        <span class="badge ${c.decide}">${c.decide}</span>
+        ${c.decide === 'OFF' ? '' : `<span class="badge ${c.decide}">${c.decide}</span>`}
         <b>${escapeHtml(c.name)}</b>
         <span style="color:var(--muted)">· ${escapeHtml(c.objective || '')}</span>
         <span style="float:right">${CUR}${c.spend.toFixed(2)} · ${metricsCells}</span>
@@ -200,7 +200,7 @@
     const sorted = [...ads].sort((a,b)=>b.spend-a.spend);
     const headers = `<tr><th>Decisão</th><th>Anúncio</th><th class="num">Spend</th>${kpis.map(k=>`<th class="num">${k.toUpperCase()}</th>`).join('')}<th>Razão</th></tr>`;
     const rows = sorted.map(a => `<tr>
-      <td><span class="badge ${a.decide}">${a.decide}</span></td>
+      <td>${a.decide === 'OFF' ? '<span style="color:var(--muted)">—</span>' : `<span class="badge ${a.decide}">${a.decide}</span>`}</td>
       <td>${escapeHtml(a.ad_name)}</td>
       <td class="num">${CUR}${a.spend.toFixed(2)}</td>
       ${kpis.map(k=>`<td class="num">${formatValue(k, a.metrics[k])}</td>`).join('')}

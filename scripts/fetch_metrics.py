@@ -330,6 +330,8 @@ def aggregate(rows, perfil, campaign_meta):
     primary_kpi = perfil["primary_kpi"]
     kpi_meta_map = {k["key"]: k for k in perfil["kpis"]}
     primary_meta = kpi_meta_map[primary_kpi]
+    # decide_enabled=false no perfil: só métricas, sem rótulo SCALE/KILL/KEEP
+    decide_enabled = perfil.get("decide_enabled", True) is not False
 
     by_camp = {}
     for row in rows:
@@ -338,7 +340,10 @@ def aggregate(rows, perfil, campaign_meta):
         raws = row_raws(row)
 
         ad_metrics = {k["key"]: calc_kpi(raws, k["key"]) for k in perfil["kpis"]}
-        decide_v, decide_r = decide(ad_metrics.get(primary_kpi), primary_meta, raws["spend"])
+        if decide_enabled:
+            decide_v, decide_r = decide(ad_metrics.get(primary_kpi), primary_meta, raws["spend"])
+        else:
+            decide_v, decide_r = "OFF", "decisão desligada no perfil"
 
         ad = {
             "ad_id": row.get("ad_id"),
@@ -384,7 +389,9 @@ def aggregate(rows, perfil, campaign_meta):
         camp["spend"] = camp["raws"]["spend"]
         camp["metrics"] = {k["key"]: calc_kpi(camp["raws"], k["key"]) for k in perfil["kpis"]}
         # decide() agregado: pior decisão entre os ads
-        if "KILL" in all_decisions:
+        if not decide_enabled:
+            camp["decide"] = "OFF"
+        elif "KILL" in all_decisions:
             camp["decide"] = "KILL"
         elif "SCALE" in all_decisions:
             camp["decide"] = "SCALE"
